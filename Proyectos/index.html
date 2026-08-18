@@ -1,168 +1,142 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portafolio de Proyectos | Ciencia de Datos</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Portafolio de Proyectos | Jose Gajardo</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #111827;
-      --card-2: #1f2937;
-      --text: #e5e7eb;
-      --muted: #9ca3af;
-      --accent: #38bdf8;
-      --accent-2: #22d3ee;
-      --border: #374151;
+    :root{
+      --bg:#0b1220;
+      --card:#121a2b;
+      --border:#24324d;
+      --text:#e8eefc;
+      --muted:#a9b7d6;
+      --accent:#5cc8ff;
+      --accent2:#7ef0c2;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: linear-gradient(180deg, #020617 0%, var(--bg) 40%, #111827 100%);
-      color: var(--text);
-      line-height: 1.6;
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial,Helvetica,sans-serif;
+      background:linear-gradient(180deg,#070d18 0%,var(--bg) 100%);
+      color:var(--text);
+      line-height:1.6;
     }
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 2rem 1rem 3rem;
+    .container{
+      max-width:980px;
+      margin:0 auto;
+      padding:32px 16px 40px;
     }
-    .hero {
-      text-align: center;
-      margin-bottom: 2rem;
+    h1{
+      margin:0 0 8px;
+      font-size:clamp(28px,4vw,40px);
     }
-    .hero h1 {
-      margin: 0;
-      font-size: clamp(1.8rem, 3vw, 2.6rem);
-      color: #f8fafc;
+    .subtitle{
+      margin:0 0 24px;
+      color:var(--muted);
     }
-    .hero p {
-      margin: .7rem auto 0;
-      max-width: 760px;
-      color: var(--muted);
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:14px;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 1rem;
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:14px;
     }
-    .card {
-      background: linear-gradient(160deg, var(--card), var(--card-2));
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1rem 1rem 1.2rem;
+    .tag{
+      display:inline-block;
+      font-size:12px;
+      font-weight:700;
+      color:#03243a;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      border-radius:999px;
+      padding:4px 8px;
+      margin-bottom:8px;
     }
-    .card h2 {
-      margin: 0 0 .5rem;
-      font-size: 1.2rem;
-      color: #f8fafc;
+    h2{
+      margin:0 0 8px;
+      font-size:20px;
     }
-    .tag {
-      display: inline-block;
-      font-size: .78rem;
-      color: #082f49;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      padding: .2rem .55rem;
-      border-radius: 999px;
-      font-weight: 600;
-      margin-bottom: .7rem;
+    p{
+      margin:0 0 12px;
+      color:var(--muted);
     }
-    .card p {
-      margin: 0 0 .9rem;
-      color: #cbd5e1;
-      font-size: .95rem;
+    .links{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
     }
-    .links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .5rem;
+    a.btn{
+      text-decoration:none;
+      color:#dff4ff;
+      border:1px solid #2f7ea7;
+      background:#103047;
+      border-radius:8px;
+      padding:6px 10px;
+      font-size:13px;
     }
-    a.btn {
-      text-decoration: none;
-      color: #e0f2fe;
-      border: 1px solid #0369a1;
-      padding: .38rem .62rem;
-      border-radius: 8px;
-      font-size: .84rem;
-      transition: .2s ease;
-      background: rgba(14, 116, 144, .15);
+    a.btn:hover{
+      border-color:#5cc8ff;
+      background:#15415f;
     }
-    a.btn:hover {
-      background: rgba(14, 116, 144, .28);
-      border-color: #0ea5e9;
+    .ok{
+      margin-top:18px;
+      padding:10px 12px;
+      border:1px solid #2f7ea7;
+      border-radius:10px;
+      background:#0e2a3f;
+      color:#d7efff;
+      font-size:14px;
     }
-    .footer {
-      margin-top: 2rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: .9rem;
-      text-align: center;
-    }
-    .note {
-      margin-top: .6rem;
-      font-size: .83rem;
-      color: #93c5fd;
-    }
-    code {
-      background: rgba(148, 163, 184, .15);
-      padding: .1rem .35rem;
-      border-radius: 5px;
-      font-size: .86em;
+    code{
+      background:#1a2840;
+      border:1px solid #2d3f61;
+      border-radius:6px;
+      padding:1px 6px;
     }
   </style>
 </head>
 <body>
   <main class="container">
-    <section class="hero">
-      <h1>Portafolio de Proyectos</h1>
-      <p>
-        Repositorio con tres proyectos de análisis de datos: detección de fraude,
-        satisfacción de pasajeros y rendimientos de estudiantes.
-      </p>
-    </section>
+    <h1>Portafolio de Proyectos</h1>
+    <p class="subtitle">Jose Gajardo · Ciencia de Datos</p>
 
     <section class="grid">
       <article class="card">
+        <span class="tag">Clasificación</span>
         <h2>Detección de fraude</h2>
-        <span class="tag">Clasificación y análisis de riesgo</span>
-        <p>Proyecto orientado a identificar patrones de fraude.</p>
+        <p>Resumen del enfoque de análisis y detección de patrones.</p>
         <div class="links">
-          <a class="btn" href="./deteccion-fraude.qmd">Ver archivo QMD</a>
-          <a class="btn" href="./proyecto-deteccion-fraude/entrega-04-resumen-ejecutivo-3.pdf">Ver PDF ejecutivo</a>
+          <a class="btn" href="./deteccion-fraude.qmd">Ver QMD</a>
         </div>
       </article>
 
       <article class="card">
+        <span class="tag">Python</span>
         <h2>Satisfacción de pasajeros</h2>
-        <span class="tag">Python y visualización</span>
-        <p>Análisis exploratorio de factores de satisfacción.</p>
+        <p>Exploración de variables y visualizaciones del proyecto.</p>
         <div class="links">
-          <a class="btn" href="./satisfaccion-pasajeros.qmd">Ver archivo QMD</a>
-          <a class="btn" href="./satisfaccion-pasajeros.html">Ver HTML del proyecto</a>
-          <a class="btn" href="./proyecto-satisfaccion-pasajeros/portafolio-cdpn-grupo16-parte3.ipynb">Ver Notebook</a>
-          <a class="btn" href="./proyecto-satisfaccion-pasajeros/informe-final-ciencia-de-datos.pdf">Ver informe PDF</a>
-          <a class="btn" href="./proyecto-satisfaccion-pasajeros/presentacion-cdd-parte-final-grupo16.pdf">Ver presentación</a>
+          <a class="btn" href="./satisfaccion-pasajeros.qmd">Ver QMD</a>
+          <a class="btn" href="./satisfaccion-pasajeros.html">Ver HTML</a>
         </div>
       </article>
 
       <article class="card">
+        <span class="tag">Econometría</span>
         <h2>Rendimientos de estudiantes</h2>
-        <span class="tag">Econometría aplicada</span>
-        <p>Estudio econométrico del rendimiento académico.</p>
+        <p>Análisis del rendimiento académico con enfoque aplicado.</p>
         <div class="links">
-          <a class="btn" href="./rendimientos-estudiantes.qmd">Ver archivo QMD</a>
-          <a class="btn" href="./proyecto-rendimientos-estudiantes/r-trabajo-final-econometria-2-2.Rmd">Ver Rmd</a>
-          <a class="btn" href="./proyecto-rendimientos-estudiantes/econometria-informe-final-2.pdf">Ver informe PDF</a>
+          <a class="btn" href="./rendimientos-estudiantes.qmd">Ver QMD</a>
         </div>
       </article>
     </section>
 
-    <section class="footer">
-      <p>Portafolio para visualización en GitHub Pages.</p>
-      <p class="note">Archivo principal: <code>index.html</code></p>
-    </section>
+    <p class="ok">
+      Esta versión evita enlaces a rutas con espacios/tildes para eliminar errores <code>404</code> en GitHub Pages.
+    </p>
   </main>
 </body>
 </html>
