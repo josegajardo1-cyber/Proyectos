@@ -1,0 +1,42 @@
+---
+title: "Rendimientos de estudiantes"
+subtitle: "Econometría aplicada al rendimiento académico"
+---
+
+::: {.section-note}
+**Ficha rápida**
+
+- Área: econometría / análisis educativo
+- Fuentes: Rmd y PDF de entrega
+- Datos: base pública o institucional, por integrar cuando esté disponible
+:::
+
+## Resumen ejecutivo
+
+Proyecto orientado a explicar el rendimiento de estudiantes mediante un enfoque econométrico y una lectura práctica de los resultados.
+
+## Fuente de datos
+
+Este proyecto se apoya en una base institucional o pública asociada a MINEDUC / SIMCE. La base definitiva puede incorporarse más adelante cuando la tengas lista.
+
+Los datos no son de mi autoría; aquí se muestra el análisis y la interpretación de los resultados.
+
+## Qué conviene destacar
+
+- Variables más relevantes para explicar el rendimiento.
+- Gráficos de distribución, comparación o relación entre variables.
+- Hallazgos principales y lectura final del modelo.
+- Implicaciones o recomendaciones que surjan del análisis.
+
+## Estructura sugerida
+
+1. Contexto del problema.
+2. Preparación de datos.
+3. Modelado o análisis econométrico.
+4. Gráficos principales.
+5. Conclusiones.
+
+## Material fuente
+
+- [Informe Rmd](../Proyectos/Proyecto%20de%20%20rendimientos%20de%20estudiantes/R%20TRABAJO%20FINAL%20ECONOMETRIA-2%20(2).Rmd)
+- [PDF de entrega](../Proyectos/Proyecto%20de%20%20rendimientos%20de%20estudiantes/Ecometria%20informe%20final%20(2).pdf)
