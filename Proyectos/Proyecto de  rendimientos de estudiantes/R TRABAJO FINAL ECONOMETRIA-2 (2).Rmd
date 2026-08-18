@@ -1,0 +1,469 @@
+---
+title: "Análisis de rendimiento académico general en estudiantes"
+author: "José Tomás Gajardo, Martin Salazar, Joaquin Farias, Jose Miguel Brito"
+date: "2024-06-30"
+output: pdf_document
+---
+
+## $\text{Librerías y Packages}$
+
+*Con el fin de la elaboración del trabajo*
+
+```{r}
+
+#Librerías
+install.packages("dplyr")
+install.packages("tidyr")
+install.packages("stargazer")
+install.packages("lmtest") 
+install.packages("sandwich")
+
+#Packages
+library(dplyr)
+library(tidyr)
+library(stargazer)
+library(lmtest)
+library(sandwich) 
+
+```
+
+## $\text{Cargamos la base de datos principal:}$
+
+**IMPORTANTE :**
+
+-   "Al importar las bases de datos con From Text (base), Heading = Yes y Decimal = comma"
+
+<!-- -->
+
+-   Cambiar nombre al momento de cargar la base de datos de "20240209_Rendimiento_2023_20240131_WEB" a "datos"
+
+<!-- -->
+
+-   Cambiar nombre al momento de cargar la base de datos de "idps4b2023_rbd_dim_final" a "df"
+
+# $\text{Parte I}$
+
+## $\text{Correcciones en la base de datos}$
+
+*Corregimos ciertos datos de la database que no dejaban la información clara para explicar el modelo antes de ajustarlo.*
+
+```{r}
+
+#Correción de notas nulas:
+
+#Para eliminar datos nulos filtraremos con los datos de colegios como nota mínima "1.0"
+
+datos = datos[datos$PROM_GRAL >= 1, ] 
+
+
+
+# Correción de la variable "GEN_ALU"
+
+#Eliminaremos las filas donde 'genero' es 0 ya que no existe informacion sobre el genero de los estudiantes para información más exacta y como nuevo nombre de la base de datos será "Datos 1".
+
+datos1 = datos[datos$GEN_ALU != 0, ] 
+
+# Ahora, Creamos una dummy por genero cambiando los valores "2" a "0" en la columna GEN_ALU para ajustar el valor 0 y 1 de la variable. "1" será hombre y "0" si es mujer.
+
+datos1$GEN_ALU <- replace(datos1$GEN_ALU, datos1$GEN_ALU == 2, 0)
+```
+
+### Filtración de los datos sobre la enseñanza básica en Chile
+
+*Con el objetivo de manipulación de los mismos. Filtraremos a través de la variable "COD_ENSE2" que sea igual a "2" para obtener solo los datos de enseñanza básica.*
+
+```{r}
+#FILTRAMOS LA BASE DE DATOS POR ENSEÑANZA BASICA - COD_ENSE2 = 2.    
+
+datosbasica = datos1[datos1$COD_ENSE2 == 2, ] 
+
+
+```
+
+# $\text{Parte II}$
+
+## $\text{ Database de "Nivel socioeconómico de los estudiantes"}$
+
+*Para la conexión de ambas bases de datos.*
+
+```{r}
+
+
+#Renombramos la columna rbd del dataframe "df" y quitar las minusculas
+
+df <- df %>% rename(RBD = rbd)
+```
+
+### Eliminamos las variables irrelevantes para combinar las bases de datos
+
+```{r}
+
+#variables irrelavantes del dataframe "df"
+
+df <- df %>% select(-c(grado, agno, prom, nom_rbd, cod_reg_rbd, nom_reg_rbd, cod_pro_rbd, nom_pro_rbd, nom_deprov_rbd,
+                       cod_depe2, cod_rural_rbd, fecha_bbdd, codigo_bdd, nom_com_rbd, dim, ind, cod_com_rbd))
+
+```
+
+### Eliminación de datos duplicados
+
+*Estos datos se encuentran duplicados dentro del dataframe "df" y en la variable "RBD"*
+
+```{r}
+# Eliminamos los RBD duplicados en el dataframe "df"
+
+df2 <- df[!duplicated(df$RBD), ] 
+
+```
+
+### Combinación de las base de datos incluyendo nueva variable socioecónomica
+
+*Agregamos la variable "cod_grupo" siendo la variable socioeconómica a través de "RBD".*
+
+```{r}
+
+datosbasica1 <- merge(datosbasica, df2[, c("RBD", "cod_grupo")], by = "RBD", all.x = TRUE) 
+```
+
+### Eliminación de datos NA
+
+*Para finalmente realizar la manipulación de los datos de forma correcta.*
+
+```{r}
+
+# Asignamos un nuevo nombre "datosfinales" al nuevo dataframe con las 2 bases de datos combinadas y con los datos filtrados.
+
+datosfinales = na.omit(datosbasica1)
+
+
+```
+
+# $\text{Parte III}$
+
+## $\text{Creación de variables dicotómicas para el estudio del dataframe}$
+
+### Dummies por nivel de grado del estudiante
+
+```{r}
+
+#Creación de variables dummies por nivel de grado del estudiante
+
+datosfinales$GRADO_2 = ifelse(datosfinales$COD_GRADO == 2, 1, 0)
+
+datosfinales$GRADO_3 = ifelse(datosfinales$COD_GRADO == 3, 1, 0)
+
+datosfinales$GRADO_4 = ifelse(datosfinales$COD_GRADO == 4, 1, 0)
+
+datosfinales$GRADO_5 = ifelse(datosfinales$COD_GRADO == 5, 1, 0)
+
+datosfinales$GRADO_6 = ifelse(datosfinales$COD_GRADO == 6, 1, 0)
+
+datosfinales$GRADO_7 = ifelse(datosfinales$COD_GRADO == 7, 1, 0)
+
+datosfinales$GRADO_8 = ifelse(datosfinales$COD_GRADO == 8, 1, 0)
+```
+
+### Dummies según nivel socioeconómico de los colegios
+
+```{r}
+
+# Creamos dummy segun nivel socieconomico de los colegios. 
+
+
+datosfinales$NIV_SOC1 = ifelse(datosfinales$cod_grupo == 1, 1, 0) 
+
+datosfinales$NIV_SOC2 = ifelse(datosfinales$cod_grupo == 2, 1, 0) 
+
+datosfinales$NIV_SOC4 = ifelse(datosfinales$cod_grupo == 4, 1, 0) 
+
+datosfinales$NIV_SOC5 = ifelse(datosfinales$cod_grupo == 5, 1, 0)
+
+
+#Podemos visualizar la base de datosfinal de la siguiente forma:
+
+View(datosfinales)
+```
+
+# $\text{Parte IV}$
+
+## $\text{Creación de distintos modelos de regresión simple y múltiples}$
+
+Modelo 1:
+
+$$Y_{\text{PROM_GRAL}} = \beta_{0} + \beta_{1}X_\text{ASISTENCIA} + U_i $$
+
+```{r}
+
+#modelo 1
+
+modelo1 = lm(data = datosfinales, PROM_GRAL ~ ASISTENCIA) 
+modelo1 
+
+summary(modelo1)
+```
+
+Modelo 2:
+
+$$Y_{\text{PROM_GRAL}} = \beta_{0} + \beta_{1}X_\text{ASISTENCIA} + \beta_{2}X_\text{EDAD_ALU} + \epsilon_i \text{ , } \epsilon_i \text{ ~ } \text{N(0 , }\sigma^2) $$
+
+```{r}
+modelo2 = lm(data = datosfinales, PROM_GRAL ~ ASISTENCIA + EDAD_ALU) 
+modelo2 
+
+summary(modelo2)
+```
+
+Modelo 3:
+
+$$Y_{\text{PROM_GRAL}} = \beta_{0} + \beta_{1}X_\text{ASISTENCIA} + \beta_{2}X_\text{EDAD_ALU}   +
+\beta_{3}X_\text{RURAL_RBD}  + 
+\beta_{4}X_\text{NIV_SOC1}  +
+\beta_{5}X_\text{NIV_SOC2}  +
+\beta_{6}X_\text{NIV_SOC4}  +
+\beta_{7}X_\text{NIV_SOC5} \text{ +}$$
+
+$$  \epsilon_i \text{ , } \epsilon_i \text{ ~ } \text{N(0 , }\sigma^2)
+$$
+
+```{r}
+
+#Modelo 3
+
+modelo3 = lm(data = datosfinales, PROM_GRAL ~ ASISTENCIA + EDAD_ALU + RURAL_RBD + NIV_SOC1 + NIV_SOC2 + NIV_SOC4 + NIV_SOC5) 
+modelo3
+
+summary(modelo3)
+```
+
+Modelo 4
+
+$$Y_{\text{PROM_GRAL}} = \beta_{0} + \beta_{1}X_\text{ASISTENCIA} + \beta_{2}X_\text{EDAD_ALU}   +
+\beta_{3}X_\text{RURAL_RBD}  + 
+\beta_{4}X_\text{NIV_SOC1}  +
+\beta_{5}X_\text{NIV_SOC2}  +
+\beta_{6}X_\text{NIV_SOC4}  +
+\beta_{7}X_\text{NIV_SOC5}  \text{ +}$$
+
+$$ \beta_{8}X_\text{GRADO_2}   +
+   \beta_{9}X_\text{GRADO_3}   + 
+   \beta_{10}X_\text{GRADO_4}  +
+   \beta_{11}X_\text{GRADO_5}  +
+   \beta_{12}X_\text{GRADO_6}  +
+   \beta_{13}X_\text{GRADO_7}  +
+   \beta_{14}X_\text{GRADO_8} \text{ +}
+$$
+
+$$ \epsilon_i \text{ , } \epsilon_i \text{ ~ } \text{N(0 , }\sigma^2)
+$$
+
+```{r}
+
+#Modelo 4
+
+modelo4 = lm(data = datosfinales, PROM_GRAL ~ ASISTENCIA + EDAD_ALU + RURAL_RBD + NIV_SOC1 + NIV_SOC2 + NIV_SOC4 + NIV_SOC5 + GRADO_2 + GRADO_3 + 
+              GRADO_4 + GRADO_5 + GRADO_6 + GRADO_7 + GRADO_8) 
+modelo4
+
+summary(modelo4)
+
+```
+
+# $\text{Parte V}$
+
+## $\text{Visualización de los modelos para generar el estudio final}$
+
+### Tablas de visualización de las regresiones lineales
+
+Para esto utilizaremos "Stargazer" como visualizador de datos
+
+```{r}
+
+# Creamos una tabla de visualizacion. 
+
+modelosjuntos = stargazer(modelo1, modelo2, modelo3, modelo4,
+                          type = "text",  # Usa "latex" para LaTeX o "html" para HTML
+                          title = "Resultados de Estimación",
+                          star.cutoffs = c(0.1, 0.05, 0.01),
+                          digits = 4)  
+```
+
+# $\text{Parte VI}$
+
+## $\text{¿Homocedasticidad o Heterocedasticidad?}$
+
+Comprobamos homocedasticidad
+
+```{r}
+
+bptest(modelo1)
+```
+
+```{r}
+
+bptest(modelo2)
+```
+
+```{r}
+
+bptest(modelo3)
+```
+
+```{r}
+
+bptest(modelo4)
+```
+
+# $\text{Parte VII}$
+
+## $\text{Errores estándar robustos para el modelo}$
+
+*Al existir heterocedasticidad obtenemos los errores estándar robustos para los modelos.*
+
+Modelo 1 con errores robustos
+
+```{r}
+
+ee_robustos1 <- vcovHC(modelo1, type = "HC1")  
+ee_robustos1
+
+modelo_ee1 <- coeftest(modelo1, vcov = ee_robustos1)
+modelo_ee1
+```
+
+Modelo 2 con errores robustos
+
+```{r}
+
+ee_robustos2 <- vcovHC(modelo2, type = "HC1")
+ee_robustos2
+
+modelo_ee2 <- coeftest(modelo2, vcov = ee_robustos2)
+modelo_ee2
+
+
+```
+
+Modelo 3 con errores robustos
+
+```{r}
+ee_robustos3 <- vcovHC(modelo3, type = "HC1") 
+ee_robustos3
+
+modelo_ee3 <- coeftest(modelo3, vcov = ee_robustos3)
+modelo_ee3
+
+```
+
+Modelo4 con errores robustos
+
+```{r}
+
+ee_robustos4 <- vcovHC(modelo4, type = "HC1")
+ee_robustos4
+
+modelo_ee4 <- coeftest(modelo4, vcov = ee_robustos4)
+modelo_ee4
+```
+
+# $\text{Parte VIII}$
+
+## $\text{Visualización de modelos}$
+
+```{r}
+
+# Creamos una tabla de visualización. 
+
+modelos_corregidos_juntos <- stargazer(modelo_ee1, modelo_ee2, modelo_ee3, modelo_ee4, 
+                                       type = "text",  # Usa "latex" para LaTeX o "html" para HTML
+                                       title = "Resultados de Estimación",
+                                       dep.var.labels = "Variable dependiente: PROMEDIO GENERAL",
+                                       notes = "Nota: Los errores estándar aparecen entre paréntesis",
+                                       star.cutoffs = c(0.1, 0.05, 0.01),
+                                       digits = 4) 
+```
+
+# $\text{Parte IX}$
+
+## $\text{Estadísticas descriptivas}$
+
+Tabla de estadisticas descriptivas
+
+```{r}
+
+estadisticas <- datosfinales %>% summarise_all(funs(media = mean, mediana = median, desvest = sd, min = min, max = max))
+estadisticas
+
+tabla_final <- data.frame(
+  variable = c("PROMEDIO GENERAL", "ASISTENCIA", "EDAD ALUMNO"),
+  Media = c(estadisticas$PROM_GRAL_media, estadisticas$ASISTENCIA_media, estadisticas$EDAD_ALU_media),
+  Mediana = c(estadisticas$PROM_GRAL_mediana, estadisticas$ASISTENCIA_mediana, estadisticas$EDAD_ALU_mediana),
+  Desvest = c(estadisticas$PROM_GRAL_desvest, estadisticas$ASISTENCIA_desvest, estadisticas$EDAD_ALU_desvest),
+  Min = c(estadisticas$PROM_GRAL_min, estadisticas$ASISTENCIA_min, estadisticas$EDAD_ALU_min),
+  Max = c(estadisticas$PROM_GRAL_max, estadisticas$ASISTENCIA_max, estadisticas$EDAD_ALU_max)
+)
+
+View(tabla_final)
+
+```
+
+# $\text{Parte X}$
+
+## Test Estadisticos.
+
+```{r}
+#Observar el modelo 4 teniendo los errores estandar robustos
+
+summary(modelo4)
+
+
+test_conjunto = lm(data = datosfinales, PROM_GRAL ~ EDAD_ALU + RURAL_RBD + NIV_SOC1 + NIV_SOC2 + NIV_SOC4 + NIV_SOC5 + GRADO_2 + GRADO_3 + 
+               GRADO_4 + GRADO_5 + GRADO_6 + GRADO_7 + GRADO_8) 
+
+summary(test_conjunto)
+
+summary(modelo1)
+
+
+```
+
+## Valor critico T. Global
+
+```{r}
+
+#Grados de libertad
+
+nbetas <- 14
+nobservaciones <- 1984410
+
+#Nivel de significancia
+
+alpha <- 0.05
+
+#Calcular el valor crítico de F
+
+f_critical.2 <- qf(1 - alpha, nbetas, nobservaciones)
+f_critical.2
+
+#1.69 aproximadamente
+```
+
+## Valor critico T. Conjunto
+
+```{r}
+
+#Grados de libertad
+
+nbetas2 <- 13
+nobservaciones2 <- 1984410
+
+#Nivel de significancia
+
+alpha <- 0.05
+
+#Calcular el valor crítico de F
+
+f_critical.3 <- qf(1 - alpha, nbetas2, nobservaciones2)
+f_critical.3
+
+#1.72 aproximadamente
+```
